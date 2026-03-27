@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TrueSeeds – Kmalu na voljo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green-dark:  #3a6b1a;
+      --green-mid:   #5a9a28;
+      --brown-dark:  #3d2010;
+      --brown-mid:   #7a4a20;
+      --brown-light: #c8a06a;
+      --bg:          #f7f3ec;
+      --text:        #2a1e0e;
+      --text-mid:    #6b5a3e;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+    .page-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 15% 90%, rgba(90,154,40,.13) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 10%, rgba(122,74,32,.10) 0%, transparent 50%),
+        var(--bg);
+    }
+    .page-bg::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: radial-gradient(circle, rgba(90,154,40,.05) 1.5px, transparent 1.5px);
+      background-size: 48px 48px;
+    }
+
+    .wrap {
+      position: relative; z-index: 1;
+      max-width: 680px; margin: 0 auto;
+      padding: 52px 24px 40px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--green-dark); color: #d4f0a0;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+      padding: 7px 16px; border-radius: 100px; margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(58,107,26,.28);
+      animation: fadeUp .6s ease both;
+    }
+
+    .logo-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 8px; animation: fadeUp .6s .08s ease both; }
+    .logo-img { width: clamp(90px,18vw,130px); height: auto; filter: drop-shadow(0 6px 18px rgba(58,107,26,.22)); margin-bottom: 4px; }
+    .logo-text { font-size: clamp(36px,8vw,68px); font-weight: 900; line-height: 1; letter-spacing: -1px; }
+    .logo-text .t { color: var(--green-dark); }
+    .logo-text .s { color: var(--brown-dark); }
+    .tagline { font-family: 'Lora', serif; font-style: italic; font-size: clamp(13px,2vw,16px); color: var(--brown-mid); margin-top: 6px; animation: fadeUp .6s .16s ease both; }
+
+    .divider { width: 48px; height: 3px; background: linear-gradient(90deg, var(--green-mid), var(--brown-light)); border-radius: 99px; margin: 22px 0 26px; animation: fadeUp .6s .2s ease both; }
+
+    .form-section { width: 100%; max-width: 500px; margin-bottom: 38px; animation: fadeUp .6s .26s ease both; }
+    .form-label { display: block; text-align: center; font-size: 19px; font-weight: 800; color: var(--green-dark); margin-bottom: 5px; }
+    .form-sub { text-align: center; font-size: 13px; color: var(--text-mid); margin-bottom: 14px; }
+    .form-pill {
+      display: flex; background: white;
+      border: 2px solid rgba(58,107,26,.22); border-radius: 50px;
+      padding: 5px 5px 5px 20px;
+      box-shadow: 0 4px 22px rgba(58,107,26,.12);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-pill:focus-within { border-color: var(--green-mid); box-shadow: 0 4px 26px rgba(90,154,40,.22); }
+    .form-pill input { flex: 1; border: none; outline: none; font-family: 'Nunito', sans-serif; font-size: 15px; color: var(--text); background: transparent; }
+    .form-pill input::placeholder { color: #b8a88a; }
+    .btn-join {
+      padding: 12px 26px;
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: white; border: none; border-radius: 50px;
+      font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 3px 12px rgba(58,107,26,.35);
+      transition: transform .15s, box-shadow .15s, opacity .15s;
+    }
+    .btn-join:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(58,107,26,.4); }
+    .btn-join:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .success-msg { display: none; text-align: center; color: var(--green-dark); font-size: 14px; font-weight: 600; margin-top: 12px; padding: 12px 18px; background: rgba(90,154,40,.1); border-radius: 12px; border: 1px solid rgba(90,154,40,.22); }
+    .success-msg.show { display: block; animation: fadeUp .4s ease; }
+    .counter { text-align: center; margin-top: 10px; font-size: 13px; color: var(--text-mid); }
+    .counter strong { color: var(--green-dark); }
+
+    .desc { text-align: center; font-size: clamp(14px,1.9vw,16px); line-height: 1.8; color: var(--text-mid); max-width: 560px; animation: fadeUp .6s .32s ease both; }
+    .desc strong { color: var(--green-dark); font-weight: 700; }
+
+    .features { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 28px; animation: fadeUp .6s .38s ease both; }
+    .feat { background: white; border: 1.5px solid rgba(58,107,26,.11); border-radius: 16px; padding: 18px 20px; display: flex; align-items: flex-start; gap: 12px; max-width: 220px; box-shadow: 0 2px 10px rgba(58,107,26,.06); transition: transform .2s, box-shadow .2s; }
+    .feat:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(58,107,26,.12); }
+    .feat-icon { font-size: 22px; flex-shrink: 0; }
+    .feat-text h4 { font-size: 13px; font-weight: 800; color: var(--green-dark); margin-bottom: 3px; }
+    .feat-text p { font-size: 12px; color: var(--text-mid); line-height: 1.5; }
+
+    footer { position: relative; z-index: 1; text-align: center; padding: 22px 16px; font-size: 11px; color: #b0a08a; letter-spacing: .5px; }
+    footer a { color: #c8b89a; text-decoration: none; cursor: pointer; transition: color .2s; }
+    footer a:hover { color: var(--text-mid); }
+
+    /* MODALS */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(45,28,10,.55); backdrop-filter: blur(7px); z-index: 200; align-items: center; justify-content: center; }
+    .modal-bg.open { display: flex; }
+
+    .code-modal { background: var(--bg); border-radius: 20px; padding: 36px; width: 90%; max-width: 370px; box-shadow: 0 24px 60px rgba(0,0,0,.3); animation: modalIn .3s ease; }
+    .code-modal h3 { font-size: 20px; font-weight: 800; color: var(--green-dark); margin-bottom: 6px; }
+    .code-modal > p { font-size: 13px; color: var(--text-mid); margin-bottom: 20px; }
+    .code-modal input { width: 100%; padding: 14px; border: 2px solid rgba(58,107,26,.2); border-radius: 12px; font-size: 22px; font-family: 'Nunito', sans-serif; letter-spacing: 8px; text-align: center; color: var(--green-dark); background: white; outline: none; transition: border-color .2s; }
+    .code-modal input:focus { border-color: var(--green-mid); }
+    .modal-err { display: none; color: #b83030; font-size: 12px; text-align: center; margin-top: 8px; }
+    .modal-err.show { display: block; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+    .btn-cancel { flex: 1; padding: 12px; border: 1.5px solid rgba(58,107,26,.2); border-radius: 10px; background: transparent; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 600; color: var(--text-mid); cursor: pointer; transition: background .2s; }
+    .btn-cancel:hover { background: rgba(58,107,26,.06); }
+    .btn-unlock { flex: 1; padding: 12px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--green-dark), var(--green-mid)); font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; color: white; cursor: pointer; transition: opacity .2s; }
+    .btn-unlock:hover { opacity: .88; }
+
+    .admin-modal { background: var(--bg); border-radius: 20px; padding: 30px; width: 92%; max-width: 560px; max-height: 82vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,.3); animation: modalIn .3s ease; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .admin-header h3 { font-size: 18px; font-weight: 800; color: var(--green-dark); }
+    .close-btn { width: 32px; height: 32px; border: none; background: rgba(58,107,26,.1); border-radius: 50%; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--green-dark); transition: background .2s; }
+    .close-btn:hover { background: rgba(58,107,26,.2); }
+    .email-count { font-size: 13px; color: var(--text-mid); margin-bottom: 14px; }
+    .email-count strong { color: var(--green-dark); }
+    .email-list { display: flex; flex-direction: column; gap: 8px; }
+    .email-item { display: flex; justify-content: space-between; align-items: center; background: white; border: 1.5px solid rgba(58,107,26,.1); border-radius: 12px; padding: 11px 14px; transition: border-color .2s; }
+    .email-item:hover { border-color: rgba(184,48,48,.2); }
+    .email-info .em { font-size: 14px; font-weight: 700; color: var(--text); }
+    .email-info .dt { font-size: 11px; color: var(--text-mid); margin-top: 2px; }
+    .btn-del { width: 32px; height: 32px; border: none; background: rgba(184,48,48,.08); border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; transition: background .2s, transform .15s; }
+    .btn-del:hover { background: rgba(184,48,48,.2); transform: scale(1.1); }
+    .empty-state { text-align: center; padding: 36px; color: var(--text-mid); font-size: 14px; }
+    .admin-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .btn-export { flex: 1; padding: 11px; border: 1.5px solid rgba(58,107,26,.22); background: transparent; border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; color: var(--green-dark); cursor: pointer; transition: background .2s; }
+    .btn-export:hover { background: rgba(58,107,26,.07); }
+    .btn-clear-all { padding: 11px 18px; border: 1.5px solid rgba(184,48,48,.25); background: transparent; border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; color: #b83030; cursor: pointer; transition: background .2s; }
+    .btn-clear-all:hover { background: rgba(184,48,48,.07); }
+
+    /* loading spinner */
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .confirm-modal { background: var(--bg); border-radius: 18px; padding: 28px; width: 90%; max-width: 310px; box-shadow: 0 20px 50px rgba(0,0,0,.3); animation: modalIn .25s ease; text-align: center; }
+    .confirm-modal p { font-size: 15px; color: var(--text); margin-bottom: 20px; line-height: 1.5; font-weight: 600; }
+    .confirm-btns { display: flex; gap: 10px; }
+    .btn-no { flex: 1; padding: 11px; border: 1.5px solid rgba(58,107,26,.2); border-radius: 10px; background: transparent; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 600; color: var(--text-mid); cursor: pointer; }
+    .btn-yes { flex: 1; padding: 11px; border: none; border-radius: 10px; background: #b83030; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; color: white; cursor: pointer; transition: opacity .2s; }
+    .btn-yes:hover { opacity: .88; }
+
+    /* DB status */
+    .db-status { font-size: 11px; text-align: center; margin-top: 8px; }
+    .db-status.ok { color: var(--green-mid); }
+    .db-status.err { color: #b83030; }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes modalIn { from { opacity:0; transform:scale(.94) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+
+    @media (max-width: 480px) {
+      .form-pill { border-radius: 16px; padding: 8px; flex-direction: column; }
+      .form-pill input { padding: 6px 10px; }
+      .btn-join { border-radius: 12px; padding: 12px; }
+      .features { flex-direction: column; align-items: center; }
+      .feat { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-bg"></div>
+
+<div class="wrap">
+  <span class="badge">🌱 Kmalu na voljo</span>
+
+  <div class="logo-wrap">
+    <img src="D886580C-1AAA-4023-BF77-BFBA3493C744.png" alt="TrueSeeds" class="logo-img" onerror="this.style.display='none'"/>
+    <div class="logo-text"><span class="t">True</span><span class="s">Seeds</span></div>
+  </div>
+  <p class="tagline">Rast se začne z nami.</p>
+  <div class="divider"></div>
+
+  <div class="form-section">
+    <span class="form-label">Prijavite se na čakalni seznam</span>
+    <p class="form-sub">Bodite med prvimi, ki izvedo, kdaj odpremo vrata.</p>
+    <div class="form-pill">
+      <input type="email" id="emailInput" placeholder="vaš@email.com"
+        onkeydown="if(event.key==='Enter') joinWaitlist()"/>
+      <button class="btn-join" id="joinBtn" onclick="joinWaitlist()">Pridruži se →</button>
+    </div>
+    <div class="success-msg" id="successMsg"></div>
+    <p class="counter" id="counter"></p>
+  </div>
+
+  <p class="desc">
+    <strong>TrueSeeds</strong> je prva slovenska specializirana tržnica za semena in sadike —
+    namenjena vrtnarjem, ki iščejo <strong>kakovost, preglednost in zaupanje</strong>.
+    Ne več iskanje po splošnih oglasnikih. Samo pravi prodajalci, pravi opis, pravo seme.
+  </p>
+
+  <div class="features">
+    <div class="feat"><span class="feat-icon">🔍</span><div class="feat-text"><h4>Transparentnost</h4><p>Vsak prodajalec preverjen. Ocene, recenzije, opis sorte.</p></div></div>
+    <div class="feat"><span class="feat-icon">🇸🇮</span><div class="feat-text"><h4>Slovensko</h4><p>Platforma ustvarjena za slovenskega vrtička ljubitelja.</p></div></div>
+    <div class="feat"><span class="feat-icon">🌿</span><div class="feat-text"><h4>Specializirano</h4><p>Samo semena in sadike — nič odvečnega.</p></div></div>
+  </div>
+</div>
+
+<footer>© 2025 TrueSeeds &nbsp;·&nbsp; <a onclick="openAdmin()">admin</a></footer>
+
+<!-- CODE MODAL -->
+<div class="modal-bg" id="codeModal">
+  <div class="code-modal">
+    <h3>🔒 Admin dostop</h3>
+    <p>Vnesite varnostno kodo za nadaljevanje.</p>
+    <input type="password" id="codeInput" placeholder="••••••" maxlength="10"
+      oninput="clearErr()" onkeydown="if(event.key==='Enter') checkCode()"/>
+    <div class="modal-err" id="codeErr">Napačna koda. Poskusite znova.</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeCodeModal()">Prekliči</button>
+      <button class="btn-unlock" onclick="checkCode()">Vstopi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="modal-bg" id="adminModal">
+  <div class="admin-modal">
+    <div class="admin-header">
+      <h3>📋 Prijavljeni e-maili</h3>
+      <button class="close-btn" onclick="closeAdminModal()">✕</button>
+    </div>
+    <p class="email-count" id="emailCount">Nalagam...</p>
+    <div class="email-list" id="emailList"></div>
+    <div class="admin-actions">
+      <button class="btn-export" onclick="exportCSV()">⬇ Izvozi CSV</button>
+      <button class="btn-clear-all" onclick="confirmClearAll()">🗑 Izbriši vse</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="modal-bg" id="confirmModal">
+  <div class="confirm-modal">
+    <p id="confirmText">Ste prepričani?</p>
+    <div class="confirm-btns">
+      <button class="btn-no" onclick="closeConfirm()">Prekliči</button>
+      <button class="btn-yes" id="confirmYes">Izbriši</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, push, get, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC_JFEVAqXVO47Jp2wsrbsN_9HPUR1jcoU",
+    authDomain: "waitlist-ebf74.firebaseapp.com",
+    databaseURL: "https://waitlist-ebf74-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "waitlist-ebf74",
+    storageBucket: "waitlist-ebf74.firebasestorage.app",
+    messagingSenderId: "960810511869",
+    appId: "1:960810511869:web:a366af81c66b078e147d94"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const waitlistRef = ref(db, 'waitlist');
+
+  const CODE = '282013';
+
+  // ── Live counter ──
+  onValue(waitlistRef, snap => {
+    const n = snap.exists() ? Object.keys(snap.val()).length : 0;
+    const el = document.getElementById('counter');
+    el.innerHTML = n > 0
+      ? `<strong>${n}</strong> ${n===1?'oseba se je':n<5?'osebe so se':'oseb se je'} že prijavilo`
+      : '';
+  });
+
+  // ── Join waitlist ──
+  window.joinWaitlist = async () => {
+    const inp = document.getElementById('emailInput');
+    const btn = document.getElementById('joinBtn');
+    const msg = document.getElementById('successMsg');
+    const email = inp.value.trim().toLowerCase();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      inp.parentElement.style.borderColor = '#b83030';
+      inp.focus();
+      setTimeout(() => inp.parentElement.style.borderColor = '', 1600);
+      return;
+    }
+
+    // Check duplicate
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Prijavljam...';
+
+    try {
+      const snap = await get(waitlistRef);
+      if (snap.exists()) {
+        const existing = Object.values(snap.val()).map(v => v.email);
+        if (existing.includes(email)) {
+          msg.textContent = 'ℹ️ Ta e-mail je že prijavljen!';
+          msg.classList.add('show');
+          btn.disabled = false; btn.textContent = 'Pridruži se →';
+          return;
+        }
+      }
+      await push(waitlistRef, { email, date: new Date().toLocaleDateString('sl-SI'), ts: Date.now() });
+      inp.value = '';
+      msg.textContent = '✓ Odlično! Obvestili vas bomo takoj, ko odpremo vrata. 🌱';
+      msg.classList.add('show');
+    } catch(e) {
+      msg.textContent = '⚠️ Napaka pri prijavi. Preverite Rules v Firebase konzoli.';
+      msg.style.color = '#b83030';
+      msg.classList.add('show');
+      console.error(e);
+    }
+    btn.disabled = false; btn.textContent = 'Pridruži se →';
+  };
+
+  // ── Admin ──
+  window.openAdmin = () => {
+    document.getElementById('codeModal').classList.add('open');
+    setTimeout(() => document.getElementById('codeInput').focus(), 80);
+  };
+  window.closeCodeModal = () => {
+    document.getElementById('codeModal').classList.remove('open');
+    document.getElementById('codeInput').value = ''; clearErr();
+  };
+  window.clearErr = () => document.getElementById('codeErr').classList.remove('show');
+  window.checkCode = () => {
+    if (document.getElementById('codeInput').value.trim() === CODE) {
+      closeCodeModal(); openAdminPanel();
+    } else {
+      document.getElementById('codeErr').classList.add('show');
+      document.getElementById('codeInput').value = '';
+      document.getElementById('codeInput').focus();
+    }
+  };
+
+  window.openAdminPanel = () => { loadAdminList(); document.getElementById('adminModal').classList.add('open'); };
+  window.closeAdminModal = () => document.getElementById('adminModal').classList.remove('open');
+
+  window.loadAdminList = async () => {
+    const countEl = document.getElementById('emailCount');
+    const listEl = document.getElementById('emailList');
+    countEl.textContent = 'Nalagam...';
+    listEl.innerHTML = '';
+    try {
+      const snap = await get(waitlistRef);
+      if (!snap.exists()) {
+        countEl.innerHTML = 'Skupaj prijavljenih: <strong>0</strong>';
+        listEl.innerHTML = '<div class="empty-state">Še nihče se ni prijavil. 🌱</div>';
+        return;
+      }
+      const data = snap.val();
+      const entries = Object.entries(data); // [key, {email, date}]
+      countEl.innerHTML = `Skupaj prijavljenih: <strong>${entries.length}</strong>`;
+      listEl.innerHTML = entries.map(([key, val]) => `
+        <div class="email-item">
+          <div class="email-info">
+            <div class="em">${val.email}</div>
+            <div class="dt">${val.date}</div>
+          </div>
+          <button class="btn-del" title="Izbriši" onclick="confirmDelete('${key}','${val.email}')">🗑</button>
+        </div>`).join('');
+    } catch(e) {
+      countEl.textContent = 'Napaka pri nalaganju.';
+      console.error(e);
+    }
+  };
+
+  // confirm helpers
+  let _cb = null;
+  window.showConfirm = (txt, cb) => {
+    document.getElementById('confirmText').textContent = txt;
+    _cb = cb;
+    document.getElementById('confirmModal').classList.add('open');
+  };
+  window.closeConfirm = () => { document.getElementById('confirmModal').classList.remove('open'); _cb = null; };
+  document.getElementById('confirmYes').onclick = () => { if(_cb) _cb(); closeConfirm(); };
+
+  window.confirmDelete = (key, email) => {
+    showConfirm(`Izbrisati "${email}"?`, async () => {
+      await remove(ref(db, `waitlist/${key}`));
+      loadAdminList();
+    });
+  };
+  window.confirmClearAll = () => {
+    showConfirm('Izbrisati VSE prijavljene e-maile? Tega ni mogoče razveljaviti.', async () => {
+      await remove(waitlistRef);
+      loadAdminList();
+    });
+  };
+
+  window.exportCSV = async () => {
+    const snap = await get(waitlistRef);
+    if (!snap.exists()) { alert('Ni emailov za izvoz.'); return; }
+    const rows = Object.values(snap.val()).map(v => `${v.email},${v.date}`);
+    const csv = 'Email,Datum\n' + rows.join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'trueseeds-waitlist.csv'; a.click();
+  };
+
+  // backdrop close
+  document.getElementById('codeModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeCodeModal(); });
+  document.getElementById('adminModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeAdminModal(); });
+  document.getElementById('confirmModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeConfirm(); });
+</script>
+</body>
+</html>
